@@ -121,15 +121,16 @@ function cardTexture(draw) {
   return tex;
 }
 function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
-const CARD_FONT = "Sora, 'Segoe UI', system-ui, sans-serif";
-const CARD_BACK = cardTexture((g, w, h) => {
+const CARD_FONT = "'EB Garamond', Georgia, 'Times New Roman', serif";
+// Drawn on first use, after the web fonts have loaded, so the canvas text uses EB Garamond.
+const makeCardBack = () => cardTexture((g, w, h) => {
   g.fillStyle = "#1c2440"; roundRect(g, 0, 0, w, h, 22); g.fill();
   g.strokeStyle = "#f2b45c"; g.lineWidth = 6; roundRect(g, 14, 14, w - 28, h - 28, 14); g.stroke();
   g.strokeStyle = "rgba(242,180,92,.28)"; g.lineWidth = 2;
   for (let i = -h; i < w + h; i += 26) { g.beginPath(); g.moveTo(i, 24); g.lineTo(i + h, h - 24); g.stroke(); g.beginPath(); g.moveTo(i + h, 24); g.lineTo(i, h - 24); g.stroke(); }
   g.fillStyle = "#1c2440"; g.beginPath(); g.arc(w / 2, h / 2, 52, 0, Math.PI * 2); g.fill();
   g.strokeStyle = "#f2b45c"; g.lineWidth = 4; g.stroke();
-  g.fillStyle = "#f2b45c"; g.font = `700 70px ${CARD_FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", w / 2, h / 2 + 4);
+  g.fillStyle = "#f2b45c"; g.font = `500 78px ${CARD_FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", w / 2, h / 2 + 2);
 });
 function roleFace(label, bg, ink, glyph) {
   return cardTexture((g, w, h) => {
@@ -137,10 +138,12 @@ function roleFace(label, bg, ink, glyph) {
     g.strokeStyle = ink; g.lineWidth = 5; roundRect(g, 14, 14, w - 28, h - 28, 14); g.stroke();
     g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "middle";
     glyph(g, w / 2, h / 2 - 34);
-    g.font = `700 40px ${CARD_FONT}`; g.fillText(label, w / 2, h - 70);
+    g.font = `500 42px ${CARD_FONT}`;
+    if ("letterSpacing" in g) g.letterSpacing = "3px";
+    g.fillText(label, w / 2, h - 70);
   });
 }
-const CARD_FACES = {
+const makeCardFaces = () => ({
   Mafia: roleFace("MAFIA", "#3a0d12", "#ff6b6f", (g, x, y) => {
     // a simple mask
     g.beginPath(); g.ellipse(x, y, 74, 44, 0, 0, Math.PI * 2); g.fill();
@@ -154,14 +157,16 @@ const CARD_FACES = {
     g.fillRect(x - 48, y, 96, 62);
     g.fillStyle = "#eef2fb"; g.fillRect(x - 14, y + 22, 28, 40);
   }),
-};
+});
+let cardArt = null;
+const getCardArt = () => (cardArt ??= { back: makeCardBack(), faces: makeCardFaces() });
 const CARD_PLANE = new THREE.PlaneGeometry(0.54, 0.76);
 
 function addCard(angle) {
   // Cards lie flat, text facing the camera side, so every card reads upright on screen.
   const group = new THREE.Group();
   group.position.set(Math.cos(angle) * 1.78, 1.13, Math.sin(angle) * 1.78);
-  const back = new THREE.Mesh(CARD_PLANE, new THREE.MeshStandardMaterial({ map: CARD_BACK, roughness: 0.6 }));
+  const back = new THREE.Mesh(CARD_PLANE, new THREE.MeshStandardMaterial({ map: getCardArt().back, roughness: 0.6 }));
   back.rotation.x = -Math.PI / 2;
   back.position.y = 0.002;
   const front = new THREE.Mesh(CARD_PLANE, new THREE.MeshStandardMaterial({ color: "#555", roughness: 0.6 }));
@@ -557,8 +562,8 @@ function handle(e) {
     case "role_assigned": {
       roles[e.to] = data.role; // hidden unless "Show roles" is on, or the game is over
       const s = seats.get(e.to);
-      if (s && CARD_FACES[data.role]) {
-        s.card.front.material.map = CARD_FACES[data.role];
+      if (s && getCardArt().faces[data.role]) {
+        s.card.front.material.map = getCardArt().faces[data.role];
         s.card.front.material.color.set("#ffffff");
         s.card.front.material.needsUpdate = true;
         s.roleChip.textContent = data.role;
@@ -903,5 +908,9 @@ function startReplay() {
   }
 }
 
-$("play").addEventListener("click", () => (mode === "live" ? startLive() : startReplay()));
+$("play").addEventListener("click", async () => {
+  // card faces are drawn with the web fonts; give them a moment to arrive
+  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
+  return mode === "live" ? startLive() : startReplay();
+});
 detect();
