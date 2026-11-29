@@ -87,9 +87,96 @@ function lightLogTile(hex) {
 }
 
 // ---------------------------------------------------------------------------
+// Names: the agents call each other "Player 3"; viewers see first names instead.
+// The cast is picked from the game id, so one game always shows the same names.
+// ---------------------------------------------------------------------------
+const NAME_POOL = ["Ava", "Leo", "Maya", "Noah", "Zara", "Kai", "Iris", "Omar", "Nina", "Theo", "Luca", "Ruby",
+  "Ezra", "Mila", "Jonah", "Tara", "Felix", "Aria", "Hugo", "Lena", "Sami", "Rosa", "Milo", "Esme", "Arjun",
+  "Priya", "Kenji", "Yara", "Dario", "Nora", "Ines", "Rafael", "Suki", "Elio", "Freya", "Tomas"];
+const names = {};
+
+function pickNames(count, gameId) {
+  let h = 2166136261; // FNV-1a hash of the game id seeds a small PRNG
+  for (const c of String(gameId || Math.random())) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const rand = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+  const pool = [...NAME_POOL];
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  for (const k of Object.keys(names)) delete names[k];
+  for (let i = 0; i < count; i++) names[`Player ${i}`] = pool[i];
+}
+const nameOf = (id) => names[id] || id;
+const rename = (text) => String(text).replace(/\bPlayer (\d+)\b/g, (m, d) => names[`Player ${d}`] || m);
+
+// ---------------------------------------------------------------------------
+// Role cards: one on the table in front of each player, face down until shown.
+// ---------------------------------------------------------------------------
+function cardTexture(draw) {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 360;
+  const g = c.getContext("2d");
+  draw(g, c.width, c.height);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+const CARD_FONT = "Sora, 'Segoe UI', system-ui, sans-serif";
+const CARD_BACK = cardTexture((g, w, h) => {
+  g.fillStyle = "#1c2440"; roundRect(g, 0, 0, w, h, 22); g.fill();
+  g.strokeStyle = "#f2b45c"; g.lineWidth = 6; roundRect(g, 14, 14, w - 28, h - 28, 14); g.stroke();
+  g.strokeStyle = "rgba(242,180,92,.28)"; g.lineWidth = 2;
+  for (let i = -h; i < w + h; i += 26) { g.beginPath(); g.moveTo(i, 24); g.lineTo(i + h, h - 24); g.stroke(); g.beginPath(); g.moveTo(i + h, 24); g.lineTo(i, h - 24); g.stroke(); }
+  g.fillStyle = "#1c2440"; g.beginPath(); g.arc(w / 2, h / 2, 52, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#f2b45c"; g.lineWidth = 4; g.stroke();
+  g.fillStyle = "#f2b45c"; g.font = `700 70px ${CARD_FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", w / 2, h / 2 + 4);
+});
+function roleFace(label, bg, ink, glyph) {
+  return cardTexture((g, w, h) => {
+    g.fillStyle = bg; roundRect(g, 0, 0, w, h, 22); g.fill();
+    g.strokeStyle = ink; g.lineWidth = 5; roundRect(g, 14, 14, w - 28, h - 28, 14); g.stroke();
+    g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "middle";
+    glyph(g, w / 2, h / 2 - 34);
+    g.font = `700 40px ${CARD_FONT}`; g.fillText(label, w / 2, h - 70);
+  });
+}
+const CARD_FACES = {
+  Mafia: roleFace("MAFIA", "#3a0d12", "#ff6b6f", (g, x, y) => {
+    // a simple mask
+    g.beginPath(); g.ellipse(x, y, 74, 44, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#3a0d12";
+    g.beginPath(); g.ellipse(x - 30, y - 4, 20, 12, -0.2, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(x + 30, y - 4, 20, 12, 0.2, 0, Math.PI * 2); g.fill();
+  }),
+  Civilian: roleFace("CIVILIAN", "#eef2fb", "#2f5fd0", (g, x, y) => {
+    // a simple house
+    g.beginPath(); g.moveTo(x - 66, y + 2); g.lineTo(x, y - 58); g.lineTo(x + 66, y + 2); g.closePath(); g.fill();
+    g.fillRect(x - 48, y, 96, 62);
+    g.fillStyle = "#eef2fb"; g.fillRect(x - 14, y + 22, 28, 40);
+  }),
+};
+const CARD_PLANE = new THREE.PlaneGeometry(0.54, 0.76);
+
+function addCard(angle) {
+  // Cards lie flat, text facing the camera side, so every card reads upright on screen.
+  const group = new THREE.Group();
+  group.position.set(Math.cos(angle) * 1.78, 1.13, Math.sin(angle) * 1.78);
+  const back = new THREE.Mesh(CARD_PLANE, new THREE.MeshStandardMaterial({ map: CARD_BACK, roughness: 0.6 }));
+  back.rotation.x = -Math.PI / 2;
+  back.position.y = 0.002;
+  const front = new THREE.Mesh(CARD_PLANE, new THREE.MeshStandardMaterial({ color: "#555", roughness: 0.6 }));
+  front.rotation.x = Math.PI / 2;
+  front.position.y = -0.002;
+  back.castShadow = true;
+  group.add(back, front);
+  scene.add(group);
+  return { group, front, flip: 0, flipTarget: 0 };
+}
+
+// ---------------------------------------------------------------------------
 // Seats
 // ---------------------------------------------------------------------------
-const seats = new Map(); // name -> seat
+const seats = new Map(); // agent id ("Player 3") -> seat
 const labels = $("labels");
 
 function seatAngle(index, total) {
@@ -100,10 +187,10 @@ function seatAngle(index, total) {
 function makeLabel(name, color, cls) {
   const el = document.createElement("div");
   el.className = `seat ${cls || ""}`;
-  el.innerHTML = `<div class="bubble"></div><div class="tag"><span class="dot" style="background:${color}"></span><span class="name"></span><span class="note"></span></div>`;
+  el.innerHTML = `<div class="bubble"></div><div class="tag"><span class="dot" style="background:${color}"></span><span class="name"></span><span class="role" hidden></span><span class="note"></span></div>`;
   el.querySelector(".name").textContent = name;
   labels.appendChild(el);
-  return { el, bubble: el.querySelector(".bubble"), note: el.querySelector(".note"), tag: el.querySelector(".tag") };
+  return { el, bubble: el.querySelector(".bubble"), note: el.querySelector(".note"), tag: el.querySelector(".tag"), roleChip: el.querySelector(".role") };
 }
 
 function addPlayer(name, index, total) {
@@ -148,9 +235,10 @@ function addPlayer(name, index, total) {
   group.add(ring);
 
   scene.add(group);
-  const label = makeLabel(name, color);
+  const label = makeLabel(nameOf(name), color);
+  const card = addCard(angle);
   const seat = {
-    name, color, group, figure, bodyMat, ringMat, ...label,
+    name, color, group, figure, bodyMat, ringMat, card, ...label,
     headWorld: new THREE.Vector3(), alive: true, votes: 0, speakGlow: 0, bubbleTimer: null, bob: Math.random() * 6,
   };
   seats.set(name, seat);
@@ -184,7 +272,8 @@ function addGod(total) {
   return seat;
 }
 
-function buildTable(nPlayers) {
+function buildTable(nPlayers, gameId) {
+  pickNames(nPlayers, gameId);
   const total = nPlayers + 1;
   addGod(total);
   for (let i = 0; i < nPlayers; i++) addPlayer(`Player ${i}`, i + 1, total);
@@ -281,6 +370,28 @@ function addVoteChip(seat) {
 // Game state driven by events
 // ---------------------------------------------------------------------------
 const roles = {};
+let gameEnded = false;
+let showRoles = false;
+try { showRoles = localStorage.getItem("mafia-show-roles") === "1"; } catch { /* storage blocked: default off */ }
+
+// Cards flip face up and name tags show the role when "Show roles" is on, and always once the game is over.
+function applyRoleVisibility() {
+  const on = showRoles || gameEnded;
+  for (const s of seats.values()) {
+    if (s.isGod) continue;
+    const known = Boolean(roles[s.name]);
+    s.card.flipTarget = on && known ? 1 : 0;
+    s.roleChip.hidden = !(on && known);
+  }
+  const toggle = $("roles-toggle");
+  toggle.setAttribute("aria-checked", String(on));
+  toggle.disabled = gameEnded;
+}
+$("roles-toggle").addEventListener("click", () => {
+  showRoles = !showRoles;
+  try { localStorage.setItem("mafia-show-roles", showRoles ? "1" : "0"); } catch { /* not saved */ }
+  applyRoleVisibility();
+});
 let phase = "lobby";
 let roundEndsAt = null;
 let liveClock = false;
@@ -317,9 +428,19 @@ function handle(e) {
       if (seat) seat.note.textContent = "";
       break;
 
-    case "role_assigned":
-      roles[e.to] = data.role; // kept secret until the end
+    case "role_assigned": {
+      roles[e.to] = data.role; // hidden unless "Show roles" is on, or the game is over
+      const s = seats.get(e.to);
+      if (s && CARD_FACES[data.role]) {
+        s.card.front.material.map = CARD_FACES[data.role];
+        s.card.front.material.color.set("#ffffff");
+        s.card.front.material.needsUpdate = true;
+        s.roleChip.textContent = data.role;
+        s.roleChip.className = `role ${data.role.toLowerCase()}`;
+      }
+      applyRoleVisibility();
       break;
+    }
 
     case "round_started": {
       clearVotes();
@@ -371,20 +492,21 @@ function handle(e) {
     case "message":
       if (e.sender === GOD) {
         const killed = /killed by the Mafia/.test(e.text);
-        announce(e.text, killed);
-        logLine(GOD, esc(e.text), `game${killed ? " kill" : ""}`);
+        announce(rename(e.text), killed);
+        logLine(GOD, esc(rename(e.text)), `game${killed ? " kill" : ""}`);
         if (data.eliminated) eliminate(data.eliminated, killed);
       } else if (seat && "vote" in data) {
         seat.note.textContent = "";
         const target = seats.get(`Player ${data.vote}`);
         if (target) { drawVote(seat, target); addVoteChip(target); }
-        showBubble(seat, `I vote for Player ${data.vote}`);
-        logLine(e.sender, `<span class="dot" style="background:${seat.color}"></span><div><b>${esc(e.sender)}</b>votes for Player ${esc(data.vote)}</div>`, "vote");
+        const targetName = nameOf(`Player ${data.vote}`);
+        showBubble(seat, `I vote for ${targetName}`);
+        logLine(e.sender, `<span class="dot" style="background:${seat.color}"></span><div><b>${esc(nameOf(e.sender))}</b>votes for ${esc(targetName)}</div>`, "vote");
       } else if (seat) {
-        showBubble(seat, e.text);
+        showBubble(seat, rename(e.text));
         speaker = seat;
         seat.speakGlow = 1;
-        logLine(e.sender, `<span class="dot" style="background:${seat.color}"></span><div><b>${esc(e.sender)}</b><span class="t">${clock(e.ts)}</span><p>${esc(e.text)}</p></div>`);
+        logLine(e.sender, `<span class="dot" style="background:${seat.color}"></span><div><b>${esc(nameOf(e.sender))}</b><span class="t">${clock(e.ts)}</span><p>${esc(rename(e.text))}</p></div>`);
       }
       break;
 
@@ -399,7 +521,10 @@ function gameOver(winner) {
   roundEndsAt = null;
   lightMixTarget = 0;
   clearVotes();
-  const mafia = Object.keys(roles).find((k) => roles[k] === "Mafia");
+  const mafiaId = Object.keys(roles).find((k) => roles[k] === "Mafia");
+  const mafia = mafiaId ? nameOf(mafiaId) : null;
+  gameEnded = true;
+  applyRoleVisibility();
   for (const [name, role] of Object.entries(roles)) {
     const s = seats.get(name);
     if (!s) continue;
@@ -461,6 +586,11 @@ function frame(now) {
       if (s.revealMafia) {
         s.bodyMat.emissive.copy(red).multiplyScalar(0.35 + Math.sin(t * 3) * 0.15);
       }
+    }
+    if (s.card) {
+      s.card.flip += (s.card.flipTarget - s.card.flip) * Math.min(1, dt * (REDUCED_MOTION ? 30 : 4));
+      s.card.group.rotation.x = s.card.flip * Math.PI;
+      s.card.group.position.y = 1.13 + Math.sin(s.card.flip * Math.PI) * 0.28;
     }
     s.figure.getWorldPosition(tmp);
     s.headWorld.set(tmp.x, tmp.y + (s.isGod ? 2.32 : 1.72), tmp.z);
@@ -553,8 +683,9 @@ async function detect() {
 }
 
 function resetTable() {
-  for (const s of seats.values()) { scene.remove(s.group); s.el.remove(); }
+  for (const s of seats.values()) { scene.remove(s.group); if (s.card) scene.remove(s.card.group); s.el.remove(); }
   seats.clear();
+  gameEnded = false;
   clearVotes();
   logList.innerHTML = "";
   for (const k of Object.keys(roles)) delete roles[k];
@@ -574,6 +705,7 @@ function showIntro(again) {
   $("intro").classList.remove("hide");
   $("log").classList.remove("show");
   $("legend").classList.remove("show");
+  $("roles-toggle").classList.remove("show");
   $("play").disabled = false;
   $("play").focus();
 }
@@ -582,6 +714,8 @@ function hideIntro() {
   $("intro").classList.add("hide");
   $("log").classList.add("show");
   $("legend").classList.add("show");
+  $("roles-toggle").classList.add("show");
+  applyRoleVisibility();
 }
 
 async function startLive() {
@@ -598,7 +732,7 @@ async function startLive() {
     return;
   }
   resetTable();
-  buildTable(info.players);
+  buildTable(info.players, info.game);
   for (const s of seats.values()) if (!s.isGod) s.note.textContent = "starting…";
   liveClock = true;
   hideIntro();
@@ -613,7 +747,7 @@ async function startLive() {
 
 function startReplay() {
   resetTable();
-  buildTable(recording.meta.players);
+  buildTable(recording.meta.players, recording.meta.game_id);
   liveClock = false;
   hideIntro();
   setPhase("Taking seats", "");

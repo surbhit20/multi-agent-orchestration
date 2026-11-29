@@ -44,6 +44,9 @@ canvas { display: block; }
 .tag .dot { width: 9px; height: 9px; border-radius: 50%; }
 .tag .note { font-weight: 500; color: var(--ink-dim); }
 .tag .votes { font: 11px/1 var(--f-mono); background: var(--blood); color: white; border-radius: 999px; padding: 2px 6px; }
+.tag .role { font: 600 10.5px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; border-radius: 4px; padding: 3px 6px; }
+.tag .role.mafia { background: var(--blood); color: white; }
+.tag .role.civilian { background: #2f5fd0; color: white; }
 .seat.out .tag { opacity: .6; text-decoration: line-through; text-decoration-color: rgba(255,255,255,.5); }
 .seat.out .tag .note { text-decoration: none; }
 .seat.mafia .tag { border-color: var(--blood); box-shadow: 0 0 0 2px rgba(224,70,75,.35); }
@@ -83,6 +86,16 @@ canvas { display: block; }
 #legend span { display: flex; gap: 8px; align-items: baseline; }
 #legend i { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--lamp); box-shadow: 0 0 10px var(--lamp); transform: translateY(1px); }
 
+/* show / hide roles */
+#roles-toggle { position: fixed; top: max(16px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--panel-line); color: var(--ink); border-radius: 999px; padding: 8px 14px 8px 8px; font: 600 13px/1 var(--f-body); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#roles-toggle.show { opacity: 1; pointer-events: auto; }
+#roles-toggle:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+#roles-toggle:disabled { cursor: default; }
+#roles-toggle .sw { width: 34px; height: 20px; border-radius: 999px; background: #3a4358; position: relative; transition: background .2s; flex: none; }
+#roles-toggle .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: white; transition: transform .2s; }
+#roles-toggle[aria-checked="true"] .sw { background: var(--blood); }
+#roles-toggle[aria-checked="true"] .sw::after { transform: translateX(14px); }
+
 /* start screen */
 #intro { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%, rgba(11,16,32,.35), rgba(11,16,32,.88) 70%); transition: opacity .5s; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
 #intro.hide { opacity: 0; pointer-events: none; }
@@ -101,6 +114,7 @@ canvas { display: block; }
 @media (max-width: 820px) {
   #log { top: auto; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: auto; height: 32vh; }
   #legend { display: none; }
+  #roles-toggle { top: auto; bottom: calc(32vh + 24px); left: max(12px, env(safe-area-inset-left, 0px)); padding: 6px 12px 6px 6px; font-size: 12px; }
   .bubble { font-size: 12px; max-width: 40vw; padding: 7px 10px; }
   .bubble .txt { -webkit-line-clamp: 2; }
   .tag { font-size: 11px; }
@@ -120,6 +134,8 @@ canvas { display: block; }
 <div id="caption" aria-live="assertive"><small>The God announces</small><div id="caption-text"></div></div>
 
 <aside id="log" aria-label="Everything said at the table"><header>Table chat</header><ol id="log-list"></ol></aside>
+
+<button id="roles-toggle" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Show roles</button>
 
 <div id="legend">
   <span><i></i>The glowing ring is the shared event log (Kafka). Every message lights a tile. It is the only way the agents talk to each other.</span>

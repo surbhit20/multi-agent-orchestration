@@ -441,7 +441,11 @@ without knowing the code. The only control is a Play button.
   conversation scrolls in a side panel.
 - Votes are drawn as arrows between players, with a running count.
 - Night dims the room; a night kill flashes red; eliminated players turn grey.
-- Roles stay hidden until the end, when the Mafia is revealed.
+- Players get random first names (picked from the game id, so a replay always shows the
+  same cast). The agents themselves still say "Player 3"; the page swaps in the names.
+- Each player has a role card face down on the table. A **Show roles** switch flips every
+  card (Mafia or Civilian) and labels each name tag; otherwise roles stay hidden until the
+  end, when all cards flip and the Mafia is revealed.
 - A ring of tiles in the middle of the table lights up with every event: the shared Kafka
   log the agents use to talk to each other.
 
