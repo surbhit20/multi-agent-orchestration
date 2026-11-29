@@ -439,6 +439,9 @@ without knowing the code. The only control is a Play button.
 
 - Speech bubbles and "…" typing indicators appear over each agent as they talk; the full
   conversation scrolls in a side panel.
+- Body language: while composing a message an agent scratches its head or rubs its chin;
+  when a message is mostly about another player, or when voting, it points at them and
+  turns its head their way. Arms are posed with a small two-bone IK solver.
 - Votes are drawn as arrows between players, with a running count.
 - Night dims the room; a night kill flashes red; eliminated players turn grey.
 - Players get random first names (picked from the game id, so a replay always shows the

@@ -174,6 +174,126 @@ function addCard(angle) {
 }
 
 // ---------------------------------------------------------------------------
+// Arms and gestures. Each arm is shoulder -> elbow -> hand. Gestures say where
+// the hand should be (in the figure's own space: +z faces the table, +y is up)
+// and a two-bone solver bends the elbow to get it there.
+// ---------------------------------------------------------------------------
+const UPPER = 0.3, FORE = 0.3;
+function makeArm(side, mat) {
+  const shoulder = new THREE.Object3D();
+  shoulder.position.set(side * 0.36, 1.36, 0);
+  const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, UPPER - 0.12, 4, 10), mat);
+  upper.rotation.x = Math.PI / 2;
+  upper.position.z = UPPER / 2;
+  const elbow = new THREE.Object3D();
+  elbow.position.z = UPPER;
+  const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, FORE - 0.12, 4, 10), mat);
+  fore.rotation.x = Math.PI / 2;
+  fore.position.z = FORE / 2;
+  const hand = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), mat);
+  hand.position.z = FORE;
+  for (const m of [upper, fore, hand]) m.castShadow = true;
+  elbow.add(fore, hand);
+  shoulder.add(upper, elbow);
+  return { side, shoulder, elbow, target: new THREE.Vector3(side * 0.3, 1.02, 0.36), pole: new THREE.Vector3(side, -0.6, -0.4) };
+}
+
+const _S = new THREE.Vector3(), _T = new THREE.Vector3(), _E = new THREE.Vector3(), _D = new THREE.Vector3(), _P = new THREE.Vector3();
+function solveArm(arm, figure) {
+  arm.shoulder.getWorldPosition(_S);
+  _T.copy(arm.target).applyMatrix4(figure.matrixWorld);
+  _P.copy(arm.pole).transformDirection(figure.matrixWorld);
+  _D.subVectors(_T, _S);
+  const d = THREE.MathUtils.clamp(_D.length(), Math.abs(UPPER - FORE) + 0.01, UPPER + FORE - 0.005);
+  _D.normalize();
+  const along = (UPPER * UPPER - FORE * FORE + d * d) / (2 * d);
+  const out = Math.sqrt(Math.max(0, UPPER * UPPER - along * along));
+  _P.addScaledVector(_D, -_P.dot(_D)).normalize();
+  _E.copy(_S).addScaledVector(_D, along).addScaledVector(_P, out);
+  _T.copy(_S).addScaledVector(_D, d);
+  arm.shoulder.lookAt(_E);
+  arm.shoulder.updateMatrixWorld(true);
+  arm.elbow.lookAt(_T);
+}
+
+const _goal = new THREE.Vector3(), _pole = new THREE.Vector3(), _local = new THREE.Vector3();
+function poseArms(s, t, dt) {
+  const wiggle = REDUCED_MOTION ? 0 : 1;
+  let tiltZ = 0, tiltX = 0, turnY = 0;
+  for (const arm of s.arms) {
+    const sd = arm.side;
+    _goal.set(sd * 0.3, 1.02, 0.36); // hands resting in the lap
+    _pole.set(sd, -0.6, -0.4);
+    if (!s.alive) {
+      _goal.set(sd * 0.4, 0.86, 0.08); // arms hanging
+      _pole.set(sd, 0, -1);
+    } else if (s.pose === "think" && sd === s.thinkSide) {
+      if (s.thinkStyle === "scratch") {
+        _goal.set(sd * 0.24, 1.9 + Math.sin(t * 14) * 0.025 * wiggle, -0.02 + Math.cos(t * 14) * 0.03 * wiggle);
+        _pole.set(sd, 0.25, -0.3);
+        tiltZ = -sd * 0.16; tiltX = -0.12;
+      } else {
+        _goal.set(sd * 0.05 + Math.sin(t * 3) * 0.025 * wiggle, 1.48 + Math.cos(t * 3) * 0.015 * wiggle, 0.34);
+        _pole.set(sd, -1, 0.1);
+        tiltZ = sd * 0.1; tiltX = 0.12;
+      }
+    } else if (s.pose === "point" && sd === s.pointSide && s.pointAt) {
+      // reach almost straight toward the accused player's head
+      _local.copy(s.pointAt.headWorld);
+      _local.y += 0.25;
+      s.figure.worldToLocal(_local);
+      _local.sub(arm.shoulder.position).normalize();
+      const jab = 0.5 + Math.max(0, Math.sin(t * 6)) * 0.07 * wiggle; // small accusing jabs
+      _goal.copy(arm.shoulder.position).addScaledVector(_local, jab);
+      _pole.set(sd, -1, 0);
+      turnY = THREE.MathUtils.clamp(Math.atan2(_local.x, _local.z), -0.7, 0.7);
+    } else if (s.pose === "talk" && sd === s.talkSide) {
+      _goal.set(sd * 0.3 + Math.sin(t * 5) * 0.06 * wiggle, 1.24 + Math.sin(t * 7) * 0.06 * wiggle, 0.44);
+      _pole.set(sd, -1, 0);
+    }
+    const k = Math.min(1, dt * 7);
+    arm.target.lerp(_goal, k);
+    arm.pole.lerp(_pole, k);
+    solveArm(arm, s.figure);
+  }
+  const k = Math.min(1, dt * 5);
+  s.headGroup.rotation.z += (tiltZ - s.headGroup.rotation.z) * k;
+  s.headGroup.rotation.x += (tiltX - s.headGroup.rotation.x) * k;
+  s.headGroup.rotation.y += (turnY - s.headGroup.rotation.y) * k;
+}
+
+function setPose(s, pose, seconds) {
+  s.pose = pose;
+  s.poseUntil = seconds ? performance.now() + seconds * 1000 : Infinity;
+}
+function startThinking(s) {
+  if (s.pose === "think") return;
+  s.thinkStyle = Math.random() < 0.5 ? "scratch" : "chin";
+  s.thinkSide = Math.random() < 0.5 ? 1 : -1;
+  setPose(s, "think");
+}
+function pointAt(s, target, seconds) {
+  if (!target || target === s) return;
+  s.pointAt = target;
+  // use the arm on the target's side
+  _local.copy(target.headWorld);
+  s.figure.worldToLocal(_local);
+  s.pointSide = _local.x >= 0 ? 1 : -1;
+  setPose(s, "point", seconds);
+}
+// The player a message is mostly about: the one named most often (not the speaker).
+function accusedIn(text, speaker) {
+  const counts = new Map();
+  for (const m of String(text).matchAll(/\bPlayer (\d+)\b/g)) {
+    const id = `Player ${m[1]}`;
+    if (id !== speaker && seats.has(id)) counts.set(id, (counts.get(id) || 0) + 1);
+  }
+  let best = null, n = 0;
+  for (const [id, c] of counts) if (c > n) { best = id; n = c; }
+  return best ? seats.get(best) : null;
+}
+
+// ---------------------------------------------------------------------------
 // Seats
 // ---------------------------------------------------------------------------
 const seats = new Map(); // agent id ("Player 3") -> seat
@@ -216,15 +336,20 @@ function addPlayer(name, index, total) {
   const figure = new THREE.Group();
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.5, 6, 16), bodyMat);
   body.position.y = 1.08;
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 1.72;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 18), bodyMat);
-  head.position.y = 1.72;
+  head.castShadow = true;
+  headGroup.add(head);
   const eyeMat = new THREE.MeshStandardMaterial({ color: "#10131c", roughness: 0.3 });
   for (const x of [-0.09, 0.09]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 8), eyeMat);
-    eye.position.set(x, 1.76, 0.23);
-    figure.add(eye);
+    eye.position.set(x, 0.04, 0.23);
+    headGroup.add(eye);
   }
-  for (const m of [body, head]) { m.castShadow = true; figure.add(m); }
+  body.castShadow = true;
+  const arms = [makeArm(1, bodyMat), makeArm(-1, bodyMat)];
+  figure.add(body, headGroup, ...arms.map((a) => a.shoulder));
   group.add(figure);
 
   // ring on the floor that glows while the player speaks
@@ -238,7 +363,8 @@ function addPlayer(name, index, total) {
   const label = makeLabel(nameOf(name), color);
   const card = addCard(angle);
   const seat = {
-    name, color, group, figure, bodyMat, ringMat, card, ...label,
+    name, color, group, figure, bodyMat, ringMat, card, headGroup, arms, ...label,
+    pose: "rest", poseUntil: 0, thinkStyle: "chin", thinkSide: 1, pointAt: null, pointSide: 1, talkSide: 1,
     headWorld: new THREE.Vector3(), alive: true, votes: 0, speakGlow: 0, bubbleTimer: null, bob: Math.random() * 6,
   };
   seats.set(name, seat);
@@ -464,12 +590,13 @@ function handle(e) {
       break;
 
     case "typing":
-      if (seat && seat.alive) { showTyping(seat); speaker = seat; }
+      if (seat && seat.alive) { showTyping(seat); speaker = seat; startThinking(seat); }
       break;
 
     case "vote_request": {
       if (phase !== "vote") {
         phase = "vote";
+        clearBubbles();
         setPhase("Voting", "Each agent votes to remove the player it suspects most.");
       }
       const voter = seats.get(e.to);
@@ -500,10 +627,14 @@ function handle(e) {
         const target = seats.get(`Player ${data.vote}`);
         if (target) { drawVote(seat, target); addVoteChip(target); }
         const targetName = nameOf(`Player ${data.vote}`);
+        pointAt(seat, target, 3.5);
         showBubble(seat, `I vote for ${targetName}`);
         logLine(e.sender, `<span class="dot" style="background:${seat.color}"></span><div><b>${esc(nameOf(e.sender))}</b>votes for ${esc(targetName)}</div>`, "vote");
       } else if (seat) {
         showBubble(seat, rename(e.text));
+        const accused = accusedIn(e.text, e.sender);
+        if (accused) pointAt(seat, accused, 4.5);
+        else { seat.talkSide = Math.random() < 0.5 ? 1 : -1; setPose(seat, "talk", 3.5); }
         speaker = seat;
         seat.speakGlow = 1;
         logLine(e.sender, `<span class="dot" style="background:${seat.color}"></span><div><b>${esc(nameOf(e.sender))}</b><span class="t">${clock(e.ts)}</span><p>${esc(rename(e.text))}</p></div>`);
@@ -586,6 +717,11 @@ function frame(now) {
       if (s.revealMafia) {
         s.bodyMat.emissive.copy(red).multiplyScalar(0.35 + Math.sin(t * 3) * 0.15);
       }
+    }
+    if (s.arms) {
+      if (s.pose !== "rest" && now > s.poseUntil) s.pose = "rest";
+      s.group.updateMatrixWorld(true);
+      poseArms(s, t, dt);
     }
     if (s.card) {
       s.card.flip += (s.card.flipTarget - s.card.flip) * Math.min(1, dt * (REDUCED_MOTION ? 30 : 4));
