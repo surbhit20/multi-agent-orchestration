@@ -1,0 +1,683 @@
+{
+ "meta": {
+  "players": 5,
+  "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+  "source": "Real distributed game on GitHub Actions, run 44397342148 (2026-11-18). Events marked synthetic were reconstructed: join/role/request events from the game rules, typing start times from the code's typing-delay formula."
+ },
+ "events": [
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "join",
+   "sender": "Player 0",
+   "text": "",
+   "ts": 1795035794.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "join",
+   "sender": "Player 1",
+   "text": "",
+   "ts": 1795035794.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "join",
+   "sender": "Player 2",
+   "text": "",
+   "ts": 1795035794.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "join",
+   "sender": "Player 3",
+   "text": "",
+   "ts": 1795035794.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "join",
+   "sender": "Player 4",
+   "text": "",
+   "ts": 1795035794.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "role_assigned",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035796.0,
+   "to": "Player 0",
+   "data": {
+    "role": "Civilian"
+   },
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "role_assigned",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035796.0,
+   "to": "Player 1",
+   "data": {
+    "role": "Civilian"
+   },
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "role_assigned",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035796.0,
+   "to": "Player 2",
+   "data": {
+    "role": "Mafia"
+   },
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "role_assigned",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035796.0,
+   "to": "Player 3",
+   "data": {
+    "role": "Civilian"
+   },
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "role_assigned",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035796.0,
+   "to": "Player 4",
+   "data": {
+    "role": "Civilian"
+   },
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "round_started",
+   "sender": "Game",
+   "text": "[21:03:17] Round 1 has started! Round will end at 21:04:47\n[21:03:17] Players Alive: [0, 1, 2, 3, 4]",
+   "ts": 1795035797.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 3",
+   "text": "",
+   "ts": 1795035799.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 4",
+   "text": "",
+   "ts": 1795035801.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 1",
+   "text": "",
+   "ts": 1795035808.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 2",
+   "text": "",
+   "ts": 1795035817.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 0",
+   "text": "",
+   "ts": 1795035819.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 3",
+   "text": "Alright, let’s not waste time. I want everyone to name the person you trust the least right now, and give one specific reason, even if it’s just a gut feeling. No hiding in the shadows this round.",
+   "ts": 1795035823.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 4",
+   "text": "Let’s not waste time. Someone break the silence—what’s on everyone’s mind after the first night? If we don’t start talking now, the Mafia gets an easy ride. Player 2, you’re usually quick with your theories. Who are you eyeing already?",
+   "ts": 1795035826.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 1",
+   "text": "Alright, five of us here and only two minutes to figure out where to start. Let’s break the silence right now. Everyone, name who you trust the least and why—no fence-sitting. And Player 4, you always stay quiet in the first rounds; can we get a read from you early for once?",
+   "ts": 1795035833.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 3",
+   "text": "",
+   "ts": 1795035840.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 2",
+   "text": "Alright, silence isn’t going to help us. Let’s get some real talk going. Who here actually has a reason for trusting anyone else at this point? Because if you’re just sitting back and waiting for someone to slip up, you’re making it way too easy for the Mafia to hide. Player 4, you always jump in first—I notice you’re quiet right now. What’s your angle?",
+   "ts": 1795035842.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 0",
+   "text": "Alright, nobody knows anything for sure yet, but let's not waste this round in silence. How about we go around and everyone says who they're most suspicious of and why—even if it’s just a gut feeling? It’ll give us something to start analyzing. I’ll go first: I’ve got nothing concrete yet, but silence is the Mafia’s best friend. Player 3, you’re always quiet early game—what’s on your mind?",
+   "ts": 1795035844.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 1",
+   "text": "",
+   "ts": 1795035852.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 2",
+   "text": "",
+   "ts": 1795035857.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 4",
+   "text": "",
+   "ts": 1795035864.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 3",
+   "text": "Still waiting on everyone to answer, but already noticing that Player 4 basically repeated what I said, just shifted the attention to someone else without offering any suspicion of their own. Deflecting or just trying too hard to blend in? If you’ve got nothing to hide, Player 4, who do you trust the least right now?",
+   "ts": 1795035865.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 0",
+   "text": "",
+   "ts": 1795035871.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 1",
+   "text": "I don’t trust Player 3 right now. Jumping in with a forced “everyone name their least trusted” move in the very first message feels like you want to steer the conversation off yourself fast. Feels a bit orchestrated to me. Also, Player 4, you parroted the same “let’s not waste time” phrase—coincidence or are you two working together? I want answers from both of you.",
+   "ts": 1795035877.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 3",
+   "text": "",
+   "ts": 1795035878.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 2",
+   "text": "Alright, I’ll start. Right now, I trust Player 3 the least. It feels like you’re trying to seize control of the conversation a little too aggressively, pushing everyone to name suspects right away. It’s classic Mafia to get others pointed at each other while staying out of the heat yourself. Why so eager before anyone’s even said a word?",
+   "ts": 1795035882.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "round_ended",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035887.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 4",
+   "text": "Before I answer, let me point out that Player 3 took charge pretty fast and is already steering the conversation. That’s either a helpful move or someone trying to control the narrative early—and both can be suspicious.\nBut if you want an answer: I trust Player 1 the least right now because they instantly started typing the moment you made your request, no hesitation. That could be nervousness, or they might have come prepared for this kind of prompt. \nNow, let’s see those answers from everyone else. Nobody gets a pass for being quiet.",
+   "ts": 1795035889.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 0",
+   "text": "Funny how everyone seems so eager to get Player 4 talking—it’s almost like each of you is setting up a scapegoat. If I’m naming who I trust the least right now, it’s Player 1. You’re pushing hard for Player 4 to speak while echoing Player 3 almost word-for-word. Feels like someone trying to direct traffic away from themselves. Why so focused on Player 4, Player 1? Are you worried about what they might say about you?",
+   "ts": 1795035896.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 1",
+   "text": "",
+   "ts": 1795035897.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 3",
+   "text": "Alright, everyone is pushing for aggressive honesty, so here’s mine: Player 0, you’re deflecting fast—throwing suspicion on me with “you’re always quiet early game.” Look at the log, I spoke first! That’s a weird twist of facts. So Player 0 tops my suspicion list right now for trying to fake a behavioral pattern that isn’t there.",
+   "ts": 1795035903.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 1",
+   "text": "Three people have already called out Player 4 for being quiet and dodgy, and Player 4 still hasn't given a real answer—just bounced the question back. Feels like someone trying not to say the wrong thing. For me, Player 4 is the shadiest right now—too eager to steer attention elsewhere without putting down a real opinion. If that’s not Mafia play, I don’t know what is.",
+   "ts": 1795035922.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "vote_request",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035947.1,
+   "to": "Player 0",
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 0",
+   "text": "Voted for Player 1",
+   "ts": 1795035948.0,
+   "to": null,
+   "data": {
+    "vote": 1
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "vote_request",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035948.1,
+   "to": "Player 1",
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 1",
+   "text": "Voted for Player 4",
+   "ts": 1795035949.0,
+   "to": null,
+   "data": {
+    "vote": 4
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "vote_request",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035949.1,
+   "to": "Player 2",
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 2",
+   "text": "Voted for Player 4",
+   "ts": 1795035950.0,
+   "to": null,
+   "data": {
+    "vote": 4
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "vote_request",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035950.1,
+   "to": "Player 3",
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 3",
+   "text": "Voted for Player 4",
+   "ts": 1795035951.0,
+   "to": null,
+   "data": {
+    "vote": 4
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "vote_request",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035951.1,
+   "to": "Player 4",
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 4",
+   "text": "Voted for Player 1",
+   "ts": 1795035952.0,
+   "to": null,
+   "data": {
+    "vote": 1
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Game",
+   "text": "Player 4 has been eliminated!",
+   "ts": 1795035952.0,
+   "to": null,
+   "data": {
+    "eliminated": "Player 4"
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "kill_request",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795035952.0,
+   "to": "Player 2",
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Game",
+   "text": "Player 1 has been killed by the Mafia!",
+   "ts": 1795035953.0,
+   "to": null,
+   "data": {
+    "eliminated": "Player 1"
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "round_started",
+   "sender": "Game",
+   "text": "[21:05:53] Round 2 has started! Round will end at 21:07:23\n[21:05:53] Players Alive: [0, 2, 3]",
+   "ts": 1795035953.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 2",
+   "text": "",
+   "ts": 1795035980.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 2",
+   "text": "Everybody’s calling out Player 4 for being repetitive, but honestly, that feels almost too easy. Either Player 4 just panicked and echoed, or someone’s setting them up for an early pile-on. What bothers me more is Player 1 immediately jumping to accuse Player 3—almost like trying to redirect heat fast before anyone looks their way. If you’re innocent, Player 1, why so quick with the accusation? You say “forced move,” but you knew we needed a way to break the silence. That’s what we’re all doing right now.\nFor me, Player 1 is looking a little too eager to play ringleader and control the direction of suspicion. That’s classic Mafia strategy: set the tone, point fingers away from yourself, and hope nobody notices. If you really stand by your suspicion, back it up with more than just “too quick to organize.” Otherwise, I think you’re just hoping everyone follows your lead without thinking. \nMy read right now: Player 1 is the person I trust the least. Hyperactive and on offense too soon. That’s almost always a sign you don’t want heat on you.",
+   "ts": 1795036005.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 0",
+   "text": "",
+   "ts": 1795036038.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "round_ended",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795036043.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 2",
+   "text": "",
+   "ts": 1795036061.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 0",
+   "text": "Well, that escalated quickly. We just lost two people back-to-back and suddenly it’s down to three. Here’s what stands out: Player 2 and Player 3 both immediately piled onto Player 4 as soon as Player 1 started going hard, which looks like a coordinated shove or an easy bandwagon kill. The fact that Player 1 got taken out right after leading that charge makes me think the Mafia wanted to remove the strongest voice pushing against Player 4.\nSo here’s the real question: Player 2, you echoed Player 1’s suspicion right away without much original reasoning. Player 3, you were super quick to jump on too, after some deflection. If one of you is Mafia, your vote just won you the round. Tell me, did either of you seriously consider another suspect, or were you just looking for an easy out? Let’s have some actual reasoning—who is your REAL number one suspicion after that round? And don’t just point at each other because it’s convenient.",
+   "ts": 1795036063.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "typing",
+   "sender": "Player 3",
+   "text": "",
+   "ts": 1795036065.0,
+   "to": null,
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 2",
+   "text": "Let’s not pretend that vote didn’t leave a weird aftertaste. Two people went for Player 1, and the rest bandwagoned on Player 4. Now Player 1 ends up dead overnight? That’s way too tidy for coincidence. Before we go down the rabbit hole, Player 0, you cast the first vote on Player 1. You stuck your neck out fast when most suspicion was circling Player 4. Explain that logic: why vote against the momentum? And Player 3, you piled on Player 4 but suddenly shift blame to Player 0 in your last message? That’s some convenient accusation timing, don’t you think? Whoever’s Mafia is playing this split perfectly—so let’s hear both of you walk through your thinking, step by step.",
+   "ts": 1795036086.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 3",
+   "text": "We all saw Player 0 and Player 4 immediately jump to voting Player 1 the moment suspicion landed, with zero hesitation. Now both the people who took the most heat—Player 4 and Player 1—are gone. That leaves a real possibility that the final Mafia member is hiding between Player 0 and Player 2, who seemed way too coordinated last round.\nPlayer 2, you went pretty hard on me with the “classic Mafia” accusation, then swung your vote instantly to Player 4 when the tide turned. Funny how quick your suspicions change when there’s a chance to blend in. And Player 0, you threw shade at both me and Player 1, but never stuck your neck out. \nHere’s my plan: before anyone votes, we go round and defend our vote from last round—and also explain why our suspicion list has changed, if it has. If anyone tries to brush this off or rush the process, that’s a massive red flag for me. \nI’ll start: I voted Player 4 because they were dodging direct answers and bouncing attention around without ever accusing anyone specific. That felt opportunistic and too safe. \nSo Player 2, Player 0—justify your moves. Why shouldn’t we see you as Mafia right now?",
+   "ts": 1795036090.0,
+   "to": null,
+   "data": null
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "vote_request",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795036090.1,
+   "to": "Player 0",
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 0",
+   "text": "Voted for Player 2",
+   "ts": 1795036091.0,
+   "to": null,
+   "data": {
+    "vote": 2
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "vote_request",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795036091.1,
+   "to": "Player 2",
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 2",
+   "text": "Voted for Player 0",
+   "ts": 1795036092.0,
+   "to": null,
+   "data": {
+    "vote": 0
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "vote_request",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795036092.1,
+   "to": "Player 3",
+   "data": null,
+   "synthetic": true
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Player 3",
+   "text": "Voted for Player 2",
+   "ts": 1795036093.0,
+   "to": null,
+   "data": {
+    "vote": 2
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "message",
+   "sender": "Game",
+   "text": "Player 2 has been eliminated!",
+   "ts": 1795036093.0,
+   "to": null,
+   "data": {
+    "eliminated": "Player 2"
+   }
+  },
+  {
+   "game_id": "ce5ba3ac-688b-4311-a9e6-bd6f76bded7f",
+   "kind": "game_over",
+   "sender": "Game",
+   "text": "",
+   "ts": 1795036094.0,
+   "to": null,
+   "data": {
+    "winner": "Civilians"
+   }
+  }
+ ]
+}
