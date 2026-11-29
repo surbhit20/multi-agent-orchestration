@@ -46,6 +46,7 @@ processes (Player 2 is secretly the Mafia):
 - [Running games](#running-games)
 - [Configuration](#configuration)
 - [Watching and replaying games](#watching-and-replaying-games)
+  - [3D table view](#3d-table-view)
 - [Project layout](#project-layout)
 - [Limitations and next steps](#limitations-and-next-steps)
 
@@ -430,6 +431,50 @@ python -m bus.tail --topic game.<id> --from-beginning       # replay a distribut
 
 Private events show their recipient, e.g. `role_assigned  Game -> Player 2`.
 
+### 3D table view
+
+`viz/` is a Three.js page that shows a game the way a spectator would see it: the agents
+sit around a table with the God (the referee) floating at the head. Anyone can follow it
+without knowing the code. The only control is a Play button.
+
+- Speech bubbles and "…" typing indicators appear over each agent as they talk; the full
+  conversation scrolls in a side panel.
+- Body language: while composing a message an agent scratches its head or rubs its chin;
+  when a message is mostly about another player, or when voting, it points at them and
+  turns its head their way. Arms are posed with a small two-bone IK solver.
+- Votes are drawn as arrows between players, with a running count.
+- Night dims the room; a night kill flashes red; eliminated players turn grey.
+- Players get random first names (picked from the game id, so a replay always shows the
+  same cast). The agents themselves still say "Player 3"; the page swaps in the names.
+- Each player has a role card face down on the table. A **Show roles** switch flips every
+  card (Mafia or Civilian) and labels each name tag; otherwise roles stay hidden until the
+  end, when all cards flip and the Mafia is revealed.
+- A ring of tiles in the middle of the table lights up with every event: the shared Kafka
+  log the agents use to talk to each other.
+
+**Live:** start Kafka, then the viewer, and press Play. The server starts a distributed
+game (`--players 6` by default) and streams its Kafka topic to the page with Server-Sent
+Events.
+
+```bash
+docker compose up -d
+```
+
+```bash
+python -m viz.serve
+```
+
+Then open http://localhost:8000.
+
+**Replay:** without the server, the page plays back `viz/static/assets/recording.json`, a
+real 5-player game from GitHub Actions with long silences shortened (open
+`http://localhost:8000/#replay` to force it while the server runs). To record another
+finished game:
+
+```bash
+python -m viz.record --game <game_id> > viz/static/assets/recording.json
+```
+
 ---
 
 ## Project layout
@@ -466,6 +511,13 @@ game/                       in-process game rules and prompts
     player.py               UndercoverPlayer: vote(), contribute_word()
     prompts.py
     words.txt               secret word pool
+
+viz/                        3D spectator view (Three.js)
+  serve.py                  serves the page; Play starts a game; streams Kafka → browser (SSE)
+  record.py                 saves a finished game as a replay recording
+  static/index.html         the page
+  static/assets/app.js      scene, animations, event handling
+  static/assets/recording.json   a real game, for replay
 
 distributed/                Mafia with one process per player, linked only by Kafka
   launch.py                 starts a referee + N players locally
